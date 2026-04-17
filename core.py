@@ -164,7 +164,15 @@ def resolve_device(device):
         if device.startswith("cuda") and not torch.cuda.is_available():
             return "cpu"
         return device
-    return "cuda:0" if torch.cuda.is_available() else "cpu"
+    if torch.cuda.is_available():
+        return "cuda:0"
+    try:
+        import torch_npu  # noqa: F401
+        if torch.npu.is_available():
+            return "npu:0"
+    except ImportError:
+        pass
+    return "cpu"
 
 
 def save_rendered_images(images, output_dir):
